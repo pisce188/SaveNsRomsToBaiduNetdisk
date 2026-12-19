@@ -1,0 +1,14 @@
+{
+  "name": "save-ns-roms-to-baidu-netdisk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "浅夏 NS 游戏清单：同步飞书公开多维表格数据，勾选后批量转存到百度网盘指定目录",
+  "scripts": {
+    "start": "node server.mjs",
+    "fetch": "node scripts/fetch-data.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

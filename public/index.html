@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>NS 资源转存台 · 百度网盘批量转存</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+              <path
+                d="M7.2 7.2h9.6a4.2 4.2 0 0 1 4.1 3.4l.8 4.7a2.9 2.9 0 0 1-5 2.4l-1.7-1.9H8.9l-1.7 1.9a2.9 2.9 0 0 1-5-2.4l.8-4.7a4.2 4.2 0 0 1 4.2-3.4Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <path d="M7.7 9.8v3.2M6.1 11.4h3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="16" cy="10.7" r="1" fill="currentColor" />
+              <circle cx="17.9" cy="12.8" r="1" fill="currentColor" />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <strong>NS 资源转存台</strong>
+            <span class="brand-sub" id="sourceTitle">正在加载资源清单…</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="meta-text" id="dataMeta">—</span>
+          <a
+            class="btn btn-ghost btn-sm"
+            href="https://lcnacj6svcnr.feishu.cn/share/base/query/shrcnrDf1C1ytsCL7EHBV1ixUnq"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            打开源站
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
+              <path d="M5 3h8v8M13 3 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <button class="btn btn-ghost btn-sm" id="refreshBtn" type="button">刷新数据</button>
+          <button class="btn btn-soft btn-sm" id="loginBtn" type="button">连接百度网盘</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="setup-grid" aria-label="转存步骤">
+        <article class="setup-step" id="stepLoginCard">
+          <div class="step-head">
+            <span class="step-badge" id="stepLoginBadge">1</span>
+            <h2>连接百度网盘</h2>
+            <span class="step-status" id="stepLoginState">未连接</span>
+          </div>
+          <p class="step-desc" id="stepLoginDesc">粘贴已登录网盘网页版的 Cookie，用于读取目录和转存。</p>
+          <button class="btn btn-soft btn-sm" id="setupLoginBtn" type="button">填写 Cookie</button>
+        </article>
+
+        <article class="setup-step" id="stepFolderCard">
+          <div class="step-head">
+            <span class="step-badge" id="stepFolderBadge">2</span>
+            <h2>选择转存目录</h2>
+            <span class="step-status" id="stepFolderState">未选择</span>
+          </div>
+          <p class="step-desc" id="stepFolderDesc">选一个你百度网盘里已有的文件夹作为保存位置。</p>
+          <button class="btn btn-soft btn-sm" id="setupFolderBtn" type="button">选择目录</button>
+        </article>
+
+        <article class="setup-step setup-step-tip" id="stepSelectCard">
+          <div class="step-head">
+            <span class="step-badge" id="stepSelectBadge">3</span>
+            <h2>勾选并开始转存</h2>
+            <span class="step-status" id="stepSelectState">未选择</span>
+          </div>
+          <p class="step-desc">在下方筛选并勾选多个资源，点击底部「开始转存」。任务会逐条执行，结果会显示在任务面板里。</p>
+          <span class="tip-badge">同名文件可能转存失败，请留意结果列表</span>
+        </article>
+      </section>
+
+      <section class="panel list-panel" id="listPanel">
+        <div class="toolbar">
+          <div class="toolbar-main">
+            <label class="search-field">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6" />
+                <path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="搜索游戏名称、类型、分类或简介"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </label>
+            <div class="filter-group">
+              <label class="select-wrap">
+                <span class="sr-only">资源分类</span>
+                <select id="categoryFilter">
+                  <option value="">全部资源分类</option>
+                </select>
+              </label>
+              <label class="select-wrap">
+                <span class="sr-only">游戏类型</span>
+                <select id="typeFilter">
+                  <option value="">全部游戏类型</option>
+                </select>
+              </label>
+              <label class="select-wrap">
+                <span class="sr-only">游戏推荐</span>
+                <select id="recFilter">
+                  <option value="">全部推荐等级</option>
+                </select>
+              </label>
+            </div>
+            <label class="check-chip">
+              <input type="checkbox" id="hasBaiduOnly" checked />
+              <span>只看有百度链接</span>
+            </label>
+            <button class="btn btn-text btn-sm" id="resetFiltersBtn" type="button" hidden>重置筛选</button>
+          </div>
+          <div class="toolbar-sub">
+            <div class="result-info" id="resultSummary">正在加载…</div>
+            <div class="toolbar-actions">
+              <button class="btn btn-ghost btn-sm" id="selectFilteredBtn" type="button">选择筛选结果</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="resource-table" id="resourceTable" aria-label="资源清单">
+            <thead>
+              <tr>
+                <th class="col-check">
+                  <input type="checkbox" id="pageCheck" aria-label="选择当前页全部可转存资源" />
+                </th>
+                <th class="col-title">游戏名称</th>
+                <th class="col-type">类型</th>
+                <th class="col-category">资源分类</th>
+                <th class="col-rec">推荐</th>
+                <th class="col-date">最近更新</th>
+                <th class="col-link">百度网盘</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+
+          <div class="state-block" id="loadingState">
+            <span class="spinner" aria-hidden="true"></span>
+            <div class="state-title" id="loadingTitle">正在加载资源清单…</div>
+            <div id="loadingText">首次启动会从飞书同步全部记录，请稍候。</div>
+          </div>
+
+          <div class="state-block" id="emptyState" hidden></div>
+        </div>
+
+        <div class="pagination" id="pagination">
+          <div class="page-size">
+            <label for="pageSizeSelect">每页</label>
+            <div class="select-wrap select-wrap-sm">
+              <select id="pageSizeSelect">
+                <option value="20">20</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+            <span>条</span>
+          </div>
+          <div class="page-info" id="pageInfo"></div>
+          <div class="page-controls" id="pageControls"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="selection-bar" id="selectionBar">
+      <div class="selection-inner">
+        <button class="selection-count" id="selectionCountBtn" type="button" title="查看已选清单" disabled>
+          <span class="selection-num" id="selectedCount">0</span>
+          <span class="selection-label">已选</span>
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
+            <path d="m4 10 4-4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button class="target-button" id="targetButton" type="button" title="点击选择转存目录">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+            <path
+              d="M2.5 6.2A1.7 1.7 0 0 1 4.2 4.5h3.2l1.5 1.8h6.9a1.7 1.7 0 0 1 1.7 1.7v6.3a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V6.2Z"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="target-label">转存到</span>
+          <span class="target-path empty" id="targetPathText">未选择目录</span>
+          <span class="target-edit">更改</span>
+        </button>
+
+        <div class="selection-actions">
+          <button class="btn btn-text btn-sm" id="clearSelectionBtn" type="button" hidden>清空已选</button>
+          <button class="btn btn-primary btn-lg" id="transferBtn" type="button" disabled>开始转存</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="job-panel" id="jobPanel" hidden aria-label="转存任务面板">
+      <div class="job-head">
+        <div class="job-head-main">
+          <span class="job-icon" id="jobIcon" aria-hidden="true"></span>
+          <div>
+            <strong id="jobTitle">转存任务</strong>
+            <span class="job-subtitle" id="jobSubtitle"></span>
+          </div>
+        </div>
+        <button class="icon-btn" id="jobCollapseBtn" type="button" title="折叠 / 展开" aria-label="折叠或展开任务面板">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+            <path d="m3.5 6.5 4.5 4 4.5-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="job-body" id="jobBody">
+        <div class="job-progress">
+          <div class="progress-track"><span class="progress-fill" id="jobProgressFill"></span></div>
+          <span class="progress-text" id="jobProgressText">0 / 0</span>
+        </div>
+        <div class="job-stats" id="jobStats"></div>
+        <ul class="job-list" id="jobList"></ul>
+        <div class="job-foot">
+          <button class="btn btn-text btn-sm" id="jobCancelBtn" type="button">取消任务</button>
+          <span class="job-foot-spacer"></span>
+          <button class="btn btn-soft btn-sm" id="jobRetryBtn" type="button" hidden>重试失败项</button>
+          <button class="btn btn-ghost btn-sm" id="jobCloseBtn" type="button" hidden>关闭</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="toast-root" id="toastRoot" aria-live="polite" aria-atomic="true"></div>
+    <div class="modal-root" id="modalRoot" hidden></div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
